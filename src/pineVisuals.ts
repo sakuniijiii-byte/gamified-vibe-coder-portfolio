@@ -24,7 +24,11 @@ export function pineMaterials(renderer:T.WebGLRenderer){
  diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(.91),detail,.67)*(.98+.12*macro),asphalt*.72,cityMask*.93);
  `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  float asphaltGrain=dot(detail,vec3(.3,.5,.2));
- roughnessFactor=mix(roughnessFactor,clamp(.58+asphaltGrain*.22,.50,.88),cityMask*.85);
+ float puddleNoise=sin(groundUV.x*.55+sin(groundUV.y*.42))*cos(groundUV.y*.63-sin(groundUV.x*.37));
+ float puddle=smoothstep(.46,.76,puddleNoise)*cityMask;
+ diffuseColor.rgb*=1.-puddle*.28;
+ float dryRough=clamp(.58+asphaltGrain*.22,.50,.88);
+ roughnessFactor=mix(roughnessFactor,mix(dryRough,.11,puddle),cityMask*.92);
  `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  float relief=dot(detail,vec3(.25,.6,.15));
  vec3 sx=dFdx(vViewPosition),sy=dFdy(vViewPosition);
@@ -33,7 +37,7 @@ export function pineMaterials(renderer:T.WebGLRenderer){
  vec3 grad=sign(det)*(dFdx(relief)*rx+dFdy(relief)*ry);
  normal=normalize(max(abs(det),1e-8)*normal+grad*.14);
  `)};
- terrain.customProgramCacheKey=()=> 'pine-estate-terrain-v6';
+ terrain.customProgramCacheKey=()=> 'pine-estate-terrain-v7';
  return {terrain,wood,woodNormal,slate,city,frontier,dispose(){assets.forEach(t=>t.dispose())}};
 }
 export function postFX(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera){

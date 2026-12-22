@@ -541,7 +541,9 @@ export default function OpenWorld(){
    }
    if(ridingModel){ridingModel.visible=mounted>=0;if(mounted>=0){const h=horses[mounted];ridingModel.position.copy(h.g.position);ridingModel.position.y+=.89+h.body.position.y;ridingModel.position.z-=.10*Math.cos(h.g.rotation.y);ridingModel.position.x-=.10*Math.sin(h.g.rotation.y);ridingModel.rotation.set(-.10+h.body.rotation.x,h.g.rotation.y,0,'YXZ')}}
    rover.visible=activeCar===0;if(activeCar){const v=fleet[activeCar];v.g.position.copy(rover.position);v.g.rotation.copy(rover.rotation)}
-   explorer.visible=!ride;explorer.position.copy(hero);explorer.position.y+=jump+Math.abs(Math.sin(walkPhase))*.063*Math.min(1,velocity.length()/4);for(const [limb,sign] of limbs)limb.rotation.x=Math.sin(walkPhase)*.53*sign*Math.min(1,velocity.length()/4)*(jump?.3:1);personShadow.visible=!ride;personShadow.position.set(hero.x,hero.y+.05,hero.z);carShadow.position.set(car.x,car.y+.055,car.z);explorer.rotation.z=ride?0:Math.sin(now*.018)*.035*Math.min(1,velocity.length()/4);rover.position.copy(car);rover.position.y=bodyY;
+   const moveBlend=Math.min(1,velocity.length()/4);
+   const breath=Math.sin(ticks*2.1)*(1-moveBlend);
+   explorer.visible=!ride;explorer.position.copy(hero);explorer.position.y+=jump+Math.abs(Math.sin(walkPhase))*.063*moveBlend+breath*.012;for(const [limb,sign] of limbs)limb.rotation.x=approach(limb.rotation.x,Math.sin(walkPhase)*.53*sign*moveBlend*(jump?.3:1)+breath*.028*sign,18,dt);personShadow.visible=!ride;personShadow.position.set(hero.x,hero.y+.05,hero.z);carShadow.position.set(car.x,car.y+.055,car.z);explorer.rotation.z=ride?0:Math.sin(now*.018)*.035*moveBlend+breath*.008;rover.position.copy(car);rover.position.y=bodyY;
    mayhem.riding(ride);mayhem.update(dt,ticks,mapOpen.current);mayhem.pose(limbs,dt);const fallen=mayhem.fallen;explorer.rotation.x=-Math.PI/2*fallen;explorer.position.y+=.2*fallen;
    for(let i=0;i<beacons.length;i++){const beam=beacons[i];beam.visible=!found.includes(i+1);beam.children[0].rotation.y=now*.0012;(beam.material as T.MeshBasicMaterial).opacity=.35+Math.sin(now*.002+i)*.13}
    focal.copy(hero);focal.y+=mounted>=0?1.75:ride?1.25:1.45+jump*.72;
