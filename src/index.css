@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@source not '../.agents';
 @import '@fontsource/jersey-10/latin-400.css';
 @import '@fontsource/space-mono/latin-400.css';
 @import '@fontsource/inter/latin-400.css';
