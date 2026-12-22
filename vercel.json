@@ -1,0 +1,4 @@
+{
+  "framework": "vite",
+  "rewrites": [{ "source": "/pinefall", "destination": "/index.html" }, { "source": "/projects/:path*", "destination": "/index.html" }]
+}
