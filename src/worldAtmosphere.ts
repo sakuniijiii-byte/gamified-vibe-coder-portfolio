@@ -2,12 +2,12 @@ import * as T from 'three';
 const shared=`varying vec3 vWorld; uniform float time; uniform float day; uniform vec3 air; uniform vec3 sunDir;`;
 const vertex=`varying vec3 vWorld; void main(){vec4 p=modelMatrix*vec4(position,1.0);vWorld=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 export function atmosphere(scene:T.Scene){
- const uniforms={time:{value:0},day:{value:1},air:{value:new T.Color('#a9cbd0')},sunDir:{value:new T.Vector3(-.55,.52,.4).normalize()}};
+ const uniforms={time:{value:0},day:{value:1},air:{value:new T.Color('#d9b6a8')},sunDir:{value:new T.Vector3(-.78,.42,.36).normalize()}};
  const sky=new T.Mesh(new T.SphereGeometry(440,32,18),new T.ShaderMaterial({uniforms,vertexShader:vertex,side:T.BackSide,depthWrite:false,fragmentShader:`${shared}
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
- void main(){vec3 d=normalize(vWorld-cameraPosition);float h=max(d.y,0.);vec3 zen=mix(vec3(.012,.033,.081),vec3(.13,.33,.52),day);vec3 col=mix(air,zen,pow(h,.55));float sun=dot(d,sunDir);float dusk=1.-smoothstep(.28,.72,day);col+=vec3(.75,.30,.09)*pow(max(sun,0.),7.)*(.13+dusk*.23);col+=vec3(1.,.73,.35)*smoothstep(.9983,.9994,sun)*1.6;
- vec2 cloud=d.xz/(max(h,.08)+.14)*3.7+vec2(time*.018,-time*.01);float density=noise(cloud)*.62+noise(cloud*2.15)*.29+noise(cloud*4.6)*.09;float c=smoothstep(.53,.74,density)*smoothstep(.07,.25,h)*(.60+.35*day);col=mix(col,mix(vec3(.095,.13,.18),vec3(.88,.91,.86),day),c*.76);
+ void main(){vec3 d=normalize(vWorld-cameraPosition);float h=max(d.y,0.);vec3 zen=mix(vec3(.022,.026,.078),vec3(.16,.24,.42),day);vec3 horizon=mix(air,vec3(.92,.62,.48),smoothstep(0.,.18,1.-h)*.32*day);vec3 col=mix(horizon,zen,pow(h,.50));float sun=dot(d,sunDir);float dusk=1.-smoothstep(.28,.72,day);col+=vec3(.95,.42,.18)*pow(max(sun,0.),5.5)*(.28+dusk*.28);col+=vec3(1.,.80,.46)*smoothstep(.9980,.9994,sun)*2.1;
+ vec2 cloud=d.xz/(max(h,.08)+.14)*3.7+vec2(time*.018,-time*.01);float density=noise(cloud)*.62+noise(cloud*2.15)*.29+noise(cloud*4.6)*.09;float c=smoothstep(.52,.73,density)*smoothstep(.06,.24,h)*(.64+.32*day);vec3 cloudDay=mix(vec3(.98,.78,.68),vec3(.98,.92,.86),smoothstep(.1,.6,h));col=mix(col,mix(vec3(.12,.11,.18),cloudDay,day),c*.78);
  float st=step(.994,hash(floor(d.xz/(.15+h)*490.)))*smoothstep(.11,.43,h)*(1.-smoothstep(.13,.46,day));col+=vec3(.70,.79,1.)*st*.66;float moon=dot(d,normalize(vec3(.52,.57,-.58)));col+=vec3(.48,.62,.86)*smoothstep(.999,.9996,moon)*(1.-day)*.9;gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

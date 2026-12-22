@@ -224,6 +224,162 @@ def journal(rng):
     return room(score([(0, flip), (.2, bell(midi(84), .8, 6) * .17), (.29, bell(midi(91), .8, 6) * .12)], 1.1), .4)
 
 
+def burst(rng, length, lo, hi, decay, attack=.0015):
+    t = times(length)
+    return band(noise(rng, t.size), lo, hi) * np.exp(-t * decay) * np.minimum(1, t / attack)
+
+
+def thump(f0, f1, length, decay, attack=.003):
+    """A drum-like hit whose pitch drops from f0 to f1."""
+    t = times(length)
+    freq = f1 + (f0 - f1) * np.exp(-t * 30)
+    return np.sin(TAU * np.cumsum(freq) / SR) * np.exp(-t * decay) * np.minimum(1, t / attack)
+
+
+def pistol(rng):
+    shot = burst(rng, .35, 900, 7000, 38) * .9 + burst(rng, .35, 200, 2200, 16) * .5 + thump(170, 60, .35, 18) * .8
+    return room(shot, .55)
+
+
+def smg(rng):
+    return room(burst(rng, .18, 1000, 7500, 55) * .8 + burst(rng, .18, 300, 2500, 28) * .45 + thump(200, 80, .18, 30) * .55, .3)
+
+
+def shotgun(rng):
+    t = times(.7)
+    blast = burst(rng, .7, 500, 5000, 14) * .75 + low(noise(rng, t.size), 900) * np.exp(-t * 9) * .6
+    return room(blast + thump(130, 42, .7, 8) * .95, .8)
+
+
+def spud(rng):
+    """The hollow cough of a compressed-air potato launcher."""
+    t = times(.4)
+    air = band(noise(rng, t.size), 500, 2600) * np.exp(-t * 16) * np.minimum(1, t / .006) * .35
+    tube = np.sin(TAU * 145 * t) * np.exp(-t * 12) * .3
+    return room(thump(320, 90, .4, 13) * .85 + air + tube, .35)
+
+
+def swing(rng):
+    t = times(.28)
+    x = noise(rng, t.size)
+    return band(x, 350, 1100) * np.exp(-((t - .09) / .05) ** 2) * .5 + band(x, 1100, 3200) * np.exp(-((t - .15) / .045) ** 2) * .42
+
+
+def punch(rng):
+    return burst(rng, .2, 160, 1700, 34) * .75 + thump(150, 70, .2, 28) * .85 + burst(rng, .2, 1800, 4500, 90) * .25
+
+
+def thud(rng):
+    return thump(110, 48, .35, 13) + burst(rng, .35, 90, 700, 22) * .5
+
+
+def click(rng):
+    t = times(.09)
+    return burst(rng, .09, 1800, 6500, 110, .0008) * .7 + np.sin(TAU * 2300 * t) * np.exp(-t * 140) * .25
+
+
+def reload(rng):
+    return score([(0, click(rng) * .8), (.24, click(rng)), (.26, thump(190, 90, .12, 40) * .3),
+                  (.46, burst(rng, .14, 1200, 5200, 30) * .45), (.55, click(rng) * .9)], .7)
+
+
+def explosion(rng):
+    t = times(1.9)
+    roar = low(noise(rng, t.size), 800) * np.exp(-t * 2.6) * np.minimum(1, t / .004)
+    roar /= np.abs(roar).max()
+    debris = np.zeros(t.size)
+    for _ in range(60):
+        at = rng.uniform(.12, 1.3)
+        n = int(rng.uniform(.004, .02) * SR)
+        i = int(at * SR)
+        debris[i:i + n] += band(noise(rng, n), 900, 6000) * np.linspace(1, 0, n) * rng.uniform(.03, .14) * (1 - at / 1.5)
+    return room(roar * .9 + thump(90, 28, 1.9, 3.2) * .9 + burst(rng, 1.9, 700, 5000, 16) * .55 + debris, .7)
+
+
+def crash(rng):
+    t = times(.7)
+    crunch = burst(rng, .7, 300, 4200, 11) * .6 + burst(rng, .7, 2500, 8000, 22) * .3
+    metal = sum(np.sin(TAU * f * t + i) * np.exp(-t * (9 + i * 3)) for i, f in enumerate([212, 367, 589, 941, 1433])) * .12
+    return room(crunch + metal + thump(120, 50, .7, 14) * .7, .4)
+
+
+def cash(rng):
+    coins = [(.02 + k * .035 + rng.uniform(0, .01), bell(rng.uniform(1500, 2000), .12, 38) * rng.uniform(.08, .16)) for k in range(7)]
+    return room(score(coins + [(.12, bell(midi(88), .75, 6) * .3), (.2, bell(midi(95), .7, 6) * .24)], .95), .35)
+
+
+def hurt(rng):
+    """A short grunt, built from a buzzy tone through two vowel-like bands."""
+    t = times(.26)
+    phase = TAU * np.cumsum(165 * (1 - .9 * t)) / SR
+    buzz = sum(np.sin(k * phase) / k for k in range(1, 14))
+    voice = band(buzz, 450, 900) * 1.1 + band(buzz, 1000, 1500) * .5 + band(noise(rng, t.size), 500, 2500) * .12
+    return voice * np.minimum(1, t / .02) * np.exp(-t * 11) + thump(110, 60, .26, 30) * .4
+
+
+def wanted(rng):
+    def stab(root, length):
+        t = times(length)
+        tone = sum(np.sin(TAU * midi(root + s) * k * t) / k ** 1.4 for s in (0, 7, 13) for k in range(1, 6))
+        return tone * np.minimum(1, t / .012) * np.exp(-t * 5) * .12
+
+    return room(score([(0, stab(50, .5) + thump(95, 45, .5, 9) * .5), (.24, stab(49, .8) + thump(85, 40, .8, 7) * .6)], 1.1), .6)
+
+
+def wasted(rng):
+    notes = [(0, thump(80, 30, 1.6, 2.6) * .7)]
+    for at, length, chord, gain in [(0, 1.5, (45, 52, 57, 60), .42), (.55, 1.5, (43, 50, 55, 58), .36), (1.1, 2.1, (38, 45, 50, 53), .42)]:
+        notes.append((at, pad([midi(m) for m in chord], length) * gain))
+    notes += [(i * .55, bell(midi(m), 1.4, 3.5) * .12) for i, m in enumerate([72, 70, 65])]
+    return room(score(notes, 3.2), 1.0)
+
+
+def splash(rng):
+    t = times(.55)
+    wash = (band(noise(rng, t.size), 600, 4500) * np.exp(-((t - .1) / .09) ** 2) * .35
+            + band(noise(rng, t.size), 250, 1200) * np.exp(-t * 9) * np.minimum(1, t / .01) * .25)
+    for _ in range(22):
+        i = int(rng.uniform(.04, .4) * SR)
+        d = times(rng.uniform(.02, .05))
+        drop = np.sin(TAU * rng.uniform(600, 1900) * d * (1 + 3 * d)) * np.exp(-d * 80) * np.minimum(1, d / .002)
+        wash[i:i + d.size] += drop * rng.uniform(.04, .14)
+    return wash
+
+
+def eat(rng):
+    notes = []
+    for k in range(4):
+        grains = np.zeros(times(.09).size)
+        for _ in range(14):
+            i = int(rng.uniform(0, .06) * SR)
+            n = int(rng.uniform(.002, .008) * SR)
+            grains[i:i + n] += noise(rng, n) * np.linspace(1, 0, n) * rng.uniform(.3, 1)
+        notes.append((k * .16 + rng.uniform(0, .02), band(grains, 900, 5000) * (.6 - k * .08)))
+    return score(notes, .75)
+
+
+def siren(rng, period=4.8):
+    """A slow police wail, tuned so a whole number of cycles fits the loop."""
+    sweep = (1 - np.cos(TAU * times(period) / period)) / 2
+    freq = 620 * (1450 / 620) ** sweep
+    cycles = freq.sum() / SR
+    phase = TAU * np.cumsum(freq * round(cycles) / cycles) / SR
+    tone = np.sin(phase) + .45 * np.sin(2 * phase) + .22 * np.sin(3 * phase) + .08 * np.sin(4 * phase)
+    return tone * (.85 + .15 * sweep)
+
+
+def chopper(rng, period=2.0):
+    """Rotor blades passing eleven times a second over a turbine whine."""
+    n = int(SR * period)
+    t = times(period)
+    blade = np.exp(-(((t * 11.0) % 1 - .18) / .09) ** 2)
+    bed = periodic_noise(rng, n, 140, 160) * (.25 + .9 * blade)
+    bed += periodic_noise(rng, n, 900, 500) * .18 * blade
+    bed += np.sin(TAU * 46 * t) * blade * .5
+    bed += np.sin(TAU * 610 * t) * .03 + periodic_noise(rng, n, 2800, 700) * .04
+    return bed
+
+
 def write(folder, name, x, peak=None, level=.55):
     x = np.asarray(x, dtype="float64")
     if peak:
@@ -255,6 +411,14 @@ def main():
     write(folder, "harvest", harvest(rng), peak=.55)
     write(folder, "plant", plant(rng), peak=.5)
     write(folder, "journal", journal(rng), peak=.45)
+    # Fights, farming and the law. Keep new sounds after the old ones so their random draws never change.
+    for make, peak in [(pistol, .72), (smg, .6), (shotgun, .8), (spud, .65), (swing, .4), (punch, .65), (thud, .7),
+                       (click, .4), (reload, .45), (explosion, .85), (crash, .7), (cash, .55), (hurt, .5),
+                       (wanted, .6), (wasted, .65), (splash, .5), (eat, .45)]:
+        write(folder, make.__name__, make(rng), peak=peak)
+    for name, make, peak in [("siren", siren, .5), ("chopper", chopper, .6)]:
+        loop = make(rng)
+        write(folder, name, np.concatenate([loop, loop[:int(SR * lead * 2)]]), peak=peak)
 
 
 if __name__ == "__main__":

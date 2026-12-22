@@ -383,7 +383,15 @@ def character(player):
     a = Asset("explorer" if player else "resident", ao=.22, floor=.5, seed=5)
     coat, skin, hair, pants = "b46740" if player else "6e9995", "cf9975", "302d2c", "39505c"
     a.tint = {"coat": coat, "skin": skin, "hair": hair, "arm-left": coat, "arm-right": coat, "hand-left": skin, "hand-right": skin}
-    a.look["hair"] = {"double": True}
+    a.look["hair"] = {"double": True, "rough": .52}
+    a.look["skin"] = {"rough": .62}
+    a.look["coat"] = {"rough": .88}
+    a.look["arm-left"] = {"rough": .88}
+    a.look["arm-right"] = {"rough": .88}
+    a.look["hand-left"] = {"rough": .62}
+    a.look["hand-right"] = {"rough": .62}
+    a.look["leg-left"] = {"rough": .84}
+    a.look["leg-right"] = {"rough": .84}
     y = [.905, .95, 1.05, 1.2, 1.33, 1.41, 1.455]
     a.add("coat", loft([(0, v, z) for v, z in zip(y, [0, 0, .006, .012, .002, -.004, 0])],
                        [(.175, .122), (.19, .128), (.178, .118), (.228, .148), (.244, .138), (.17, .108), (.072, .062)], n=12))
