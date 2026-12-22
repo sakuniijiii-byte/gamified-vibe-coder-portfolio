@@ -279,7 +279,11 @@ export default function OpenWorld(){
   const wing=new T.BufferGeometry();wing.setAttribute('position',new T.Float32BufferAttribute([0,0,-.23,0,0,.25,.78,0,-.11],3));wing.computeVertexNormals();const flock=new T.InstancedMesh(wing,new T.MeshBasicMaterial({color:'#334949',side:T.DoubleSide}),24);scene.add(flock);
   const fleetSpecs=[{name:'rover',color:'#a78d64',width:1.7,length:2.73,cab:1.04},{name:'delivery van',color:'#d2bc88',width:1.79,length:3.15,cab:1.32},{name:'touring car',color:'#527f99',width:1.54,length:3.18,cab:.79},{name:'pickup',color:'#a5523e',width:1.80,length:3.43,cab:1.02}] as const;
   function makeVehicle(kind:number,color?:string){
-   const spec=fleetSpecs[kind],g=new T.Group(),driver=new T.Group(),win=mat('#304f5b'),rubber=mat('#22292c'),alloy=mat('#a0a7a5'),paint=new T.MeshStandardMaterial({color:color??spec.color,roughness:.36,metalness:.24});
+   const spec=fleetSpecs[kind],g=new T.Group(),driver=new T.Group();
+   const win=new T.MeshStandardMaterial({color:'#1b2c36',roughness:.06,metalness:.85,envMapIntensity:2.0});
+   const rubber=new T.MeshStandardMaterial({color:'#1e2326',roughness:.88,metalness:.05});
+   const alloy=new T.MeshStandardMaterial({color:'#c2c9c8',roughness:.22,metalness:.88,envMapIntensity:1.5});
+   const paint=new T.MeshPhysicalMaterial({color:color??spec.color,roughness:.28,metalness:.45,clearcoat:.9,clearcoatRoughness:.08,envMapIntensity:1.5});
    const {width:w,length:l,cab}=spec,spin:T.Group[]=[];
    function part(x:number,y:number,z:number,sx:number,sy:number,sz:number,m:T.Material,parent=g){const mesh=new T.Mesh(m===paint&&Math.min(sx,sy,sz)>.16?new RoundedBoxGeometry(sx,sy,sz,1,Math.min(.12,sx*.24,sy*.24,sz*.24)):new T.BoxGeometry(sx,sy,sz),m);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh}
    part(0,.64,0,w,.45,l,paint);part(0,.88,l*.27,w*.94,.15,l*.45,paint);
@@ -288,8 +292,8 @@ export default function OpenWorld(){
    part(0,cy+cab*.26,cz+cl/2+.012,w*.70,cab*.32,.023,win).rotation.x=-.16;
    part(0,cy+cab*.26,cz-cl/2-.012,w*.70,cab*.32,.023,win).rotation.x=.12;
    part(0,cy+cab*.47,cz,w*.87,.09,cl+.11,paint);
-   const reflector=new T.MeshStandardMaterial({color:'#efebd1',emissive:'#eee5cc',emissiveIntensity:.29,roughness:.3});
-   const red=new T.MeshStandardMaterial({color:'#c6493e',emissive:'#562016',emissiveIntensity:.65});
+   const reflector=new T.MeshStandardMaterial({color:'#fff6dd',emissive:'#ffe6b5',emissiveIntensity:1.4,roughness:.18});
+   const red=new T.MeshStandardMaterial({color:'#e03a2d',emissive:'#ff2d1a',emissiveIntensity:1.35,roughness:.25});
    for(const side of [-1,1]){
     part(side*w*.419,cy+cab*.25,cz,w*.028,cab*.31,cl*.77,win);
     part(side*w*.438,cy+cab*.25,cz+.045,.035,cab*.37,.098,paint);
