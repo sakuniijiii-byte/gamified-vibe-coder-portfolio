@@ -14,8 +14,6 @@ export const people=[
 ];
 export type Species='Deer'|'Sheep'|'Duck'|'Fox'|'Hare';
 export const species:Species[]=['Deer','Sheep','Duck','Fox','Hare'];
-export const growMs=16_000;
 export type Life={plots:number[],seeds:number,carrots:number,coins:number,delivered:number,seen:Species[],talked:string[],visited:string[],story:number,harbor:number};
 export const blankLife=():Life=>({plots:Array(8).fill(0),seeds:8,carrots:0,coins:0,delivered:0,seen:[],talked:[],visited:[],story:0,harbor:0});
 export function decodeLife(input:Partial<Life>|undefined):Life{const base=blankLife();if(!input)return base;const n=(v:unknown,f=0)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.floor(v)):f;return {plots:base.plots.map((_,i)=>n(input.plots?.[i])),seeds:n(input.seeds,8),carrots:n(input.carrots),coins:n(input.coins),delivered:n(input.delivered),seen:species.filter(s=>input.seen?.includes(s)),talked:people.map(x=>x.name).filter(s=>input.talked?.includes(s)),story:storyIndex(input.story),harbor:decodeHarbor(input.harbor),visited:[VILLAGE.name,CITY.name].filter(s=>input.visited?.includes(s))}}
-export function farmAction(l:Life,i:number,now:number){const v=l.plots[i];if(v===undefined)return l;if(!v&&l.seeds>0)return {...l,seeds:l.seeds-1,plots:l.plots.map((p,j)=>j===i?now:p)};if(v&&now-v>=growMs)return {...l,carrots:l.carrots+2,seeds:l.seeds+1,plots:l.plots.map((p,j)=>j===i?0:p)};return l}

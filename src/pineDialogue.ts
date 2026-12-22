@@ -23,5 +23,11 @@ export const dispatchLines = {
  'harbor-ready': 'Boats are tied down and the crew is under cover. Head back to the signal desk and confirm the all clear.',
  'harbor-clear': 'All clear, harbor. The dock is open again. One last job: align the Frostline beacon up on the ridge.',
  beacon: 'Beacon’s lit. Every settlement can hear us now. Great work out there, ranger. The valley is listening.',
+ 'law-report': 'All units, a witness just called one in. Deputies, start rolling.',
+ 'law-shots': 'Shots fired! All units respond. Treat the suspect as armed.',
+ 'law-robbery': 'Robbery in progress. I need a car on that address right now.',
+ 'law-lost': 'We’ve lost sight of them. Sweep the area, they can’t have gone far.',
+ 'law-clear': 'All units, stand down. The trail has gone cold.',
+ raid: 'Ranger, rustlers are trampling the beds at Willowbend farm. Get down there!',
 } as const;
 export type DispatchId=keyof typeof dispatchLines;
