@@ -47,15 +47,18 @@ export function postFX(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera){
 /** Tapered, bent ribbon blades; one instanced draw with world-space wind. */
 export function meadowBlades(){
  const geometry=new T.BufferGeometry(),positions:number[]=[],indices:number[]=[];
- for(let blade=0;blade<5;blade++){
+ for(let blade=0;blade<7;blade++){
   const angle=blade*2.399,dx=Math.cos(angle),dz=Math.sin(angle),base=positions.length/3;
-  for(let level=0;level<4;level++){
-   const t=level/3,w=.043*(1-t)+.002,bend=.04+.24*t*t;
-   for(const sign of [-1,1])positions.push(dx*bend-dz*w*sign,t*(.36+(blade%3)*.13),dz*bend+dx*w*sign);
+  const root=.02+.1*((blade*3)%7)/6,tall=.2+(blade%4)*.07,lean=.06+(blade%3)*.05;
+  for(let level=0;level<3;level++){
+   const t=level/2,w=.034*(1-t)+.002,bend=root+lean*t*t;
+   for(const sign of [-1,1])positions.push(dx*bend-dz*w*sign,tall*(t-.1*t*t),dz*bend+dx*w*sign);
    if(level){const n=base+level*2;indices.push(n-2,n-1,n,n,n-1,n+1)}
   }
  }
- geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setIndex(indices);geometry.computeVertexNormals();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setIndex(indices);
+ // Light the blades like the ground under them; face normals leave half of every tuft nearly black.
+ geometry.setAttribute('normal',new T.Float32BufferAttribute(positions.map((_,i)=>i%3===1?1:0),3));
  const clock={value:0},material=new T.MeshStandardMaterial({color:'#8caa60',roughness:.91,side:T.DoubleSide});
  material.onBeforeCompile=s=>{
   s.uniforms.windTime=clock;
@@ -64,8 +67,8 @@ export function meadowBlades(){
    vec2 at=instanceMatrix[3].xz;
    float wave=sin(dot(at,vec2(.27,.16))+windTime*2.4)*.55+sin(dot(at,vec2(-.12,.33))+windTime*1.3)*.35;
    transformed.xz+=vec2(.71,.39)*wave*position.y*position.y*.38;`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float bladeHeight;').replace('#include <color_fragment>',`#include <color_fragment>
-   diffuseColor.rgb*=mix(vec3(.39,.47,.37),vec3(1.12,1.03,.78),smoothstep(0.,.55,bladeHeight));`);
+  s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal*=faceDirection;').replace('#include <common>','#include <common>\nvarying float bladeHeight;').replace('#include <color_fragment>',`#include <color_fragment>
+   diffuseColor.rgb*=mix(vec3(.5,.6,.46),vec3(.9,.9,.66),smoothstep(0.,.36,bladeHeight));`);
  };
  return {geometry,material,clock};
 }

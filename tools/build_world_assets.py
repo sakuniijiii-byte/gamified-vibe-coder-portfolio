@@ -1,5 +1,7 @@
-"""Generate original, dependency-free static glTF assets for the game."""
-import json, math, struct
+"""Generate the first, placeholder glTF models. Superseded by tools/blender/build_assets.py."""
+import json, math, struct, sys
+if __name__=='__main__' and '--overwrite' not in sys.argv:
+ sys.exit('public/world/*.glb now comes from tools/blender/build_assets.py. Pass --overwrite to replace it with the old placeholders.')
 from pathlib import Path
 OUT=Path(__file__).resolve().parents[1]/'public/world'; OUT.mkdir(exist_ok=True)
 

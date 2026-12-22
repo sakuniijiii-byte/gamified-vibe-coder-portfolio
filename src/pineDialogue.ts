@@ -11,3 +11,17 @@ export const recordings = {
  'lin-complete': 'Deer, sheep, and duck. You found all three! That’s a complete district field guide. Leave those notes in your journal. The next traveler might want to know where to look.',
 } as const;
 export type Recording=keyof typeof recordings;
+
+/** Field-radio calls from Dispatch: /world/voices/dispatch-<id>.mp3, with these captions. */
+export const dispatchLines = {
+ 'relay-1': 'Dispatch to ranger. First relay is back on the air. Two more to go.',
+ 'relay-2': 'Copy that, second relay is up. One left, and the whole valley can hear us again.',
+ 'relay-3': 'All three relays are online. Nice work. Head back to the outpost and report in.',
+ restored: 'Network restored. Wait, there’s a storm message buried in the static. Get to Juniper Crossing and recover the survey dispatch.',
+ crossing: 'You’ve got the dispatch. It charts a second surge. Take the coastal frequency to the signal desk at Glasswater Harbor.',
+ 'harbor-warned': 'Warning received, harbor. Secure the mooring lines and open the storm shelter.',
+ 'harbor-ready': 'Boats are tied down and the crew is under cover. Head back to the signal desk and confirm the all clear.',
+ 'harbor-clear': 'All clear, harbor. The dock is open again. One last job: align the Frostline beacon up on the ridge.',
+ beacon: 'Beacon’s lit. Every settlement can hear us now. Great work out there, ranger. The valley is listening.',
+} as const;
+export type DispatchId=keyof typeof dispatchLines;

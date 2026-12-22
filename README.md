@@ -19,7 +19,14 @@ Each project runs in the browser. Quest progress, personal bests, and applicable
 
 Open `/pinefall` or choose **Pinefall · Open World** in the directory. The WebGL scene is loaded only on that route. A WebGL 2 browser is required; the original Maze Runner remains playable without it. Use WASD or the touch joystick to move, drag to orbit the camera, use Space to jump (or brake in the rover), and use E to interact. Restore the three relays, then report to Pinefall Outpost. Progress stays in the current browser.
 
-Original 3D assets are in `public/world/*.glb`; rebuild them with `python tools/build_world_assets.py`. Hosts must serve `index.html` for `/pinefall` in addition to `/projects/*`.
+Original 3D assets are in `public/world/*.glb`. To rebuild them with headless Blender (Python 3.11 for the Blender module, and `npm ci` for gltfpack):
+
+```sh
+python3 tools/setup_blender.py
+/tmp/blender-env/bin/blender --background --python tools/blender/build_assets.py -- [names...]
+```
+
+Sound effects are synthesized by `tools/audio/synth_sfx.py public/world/sfx`, and `tools/audio/radio_voice.py RAW_DIR public/world/voices` turns clean speech into the Dispatch radio clips (run both with `/tmp/blender-env/bin/python`). The voice recordings and the dialogue portraits in `public/world/portraits/` are AI-generated. Hosts must serve `index.html` for `/pinefall` in addition to `/projects/*`.
 
 ### Pinefall district activities
 

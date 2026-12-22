@@ -1,0 +1,72 @@
+/* First-visit intro: boot log, title screen and a pixel wipe into the lookout. */
+.lk-intro { position: fixed; inset: 0; z-index: 60; color: var(--text); background: #07050d; }
+.lk-intro-reveal { pointer-events: none; background: transparent; }
+
+.lk-boot { position: absolute; inset: 0; display: grid; place-items: center; background: #07050d; cursor: pointer; }
+.lk-boot::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 2px, #0006 2px 3px); }
+.lk-boot-screen { width: min(440px, calc(100% - 44px)); font: 13px/2 var(--mono); color: #9ff7d5; text-shadow: 0 0 8px #83f4ce66; }
+.lk-boot-screen p { display: flex; align-items: baseline; gap: 8px; margin: 0; animation: lk-boot-line .18s steps(3) both; }
+.lk-boot-screen p i { flex: 1; border-bottom: 2px dotted #2f5a4a; }
+.lk-boot-screen p em { font-style: normal; color: var(--gold); }
+.lk-boot-screen .lk-boot-head { margin-bottom: 8px; color: var(--violet); }
+.lk-boot-head b { font: 400 24px var(--pixel); color: var(--text); }
+.lk-boot-screen .lk-boot-cursor { animation: lk-blink .8s steps(2, jump-none) infinite; }
+.lk-boot-bar { height: 10px; margin-top: 10px; padding: 2px; border: 1px solid #3c6b5a; border-radius: 3px; }
+.lk-boot-bar i { display: block; height: 100%; background: var(--mint); transition: width .25s steps(4); }
+.lk-skip { position: absolute; right: 18px; bottom: 18px; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #3b2d58; border-radius: 6px; font: 11px var(--mono); color: var(--muted); }
+
+.lk-title { position: absolute; inset: 0; overflow: hidden; background: #120b22; animation: lk-title-fade .5s ease both; }
+.lk-title-art { position: absolute; inset: 0; }
+.lk-title-art img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; animation: lk-kenburns 14s cubic-bezier(.2, .6, .3, 1) both; }
+.lk-title-art::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 70% at 50% 46%, #150c2ab8 20%, #150c2a70 60%, #0c0818d0 100%), linear-gradient(0deg, #0c0818f2, transparent 40%); }
+.lk-title-stars { position: absolute; inset: 0; pointer-events: none; }
+.lk-title-stars i { position: absolute; width: 3px; height: 3px; background: #fff7ea; box-shadow: 0 0 7px 1px #fff9; animation: lk-title-twinkle 3s ease-in-out infinite; }
+.lk-title-stars b { position: absolute; left: 78%; top: 9%; width: 120px; height: 2px; rotate: -22deg; background: linear-gradient(90deg, #fff3c9, transparent); opacity: 0; animation: lk-title-shoot 4.2s ease-in 1.4s infinite; }
+.lk-title-content { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 20px; overflow: auto; text-align: center; }
+.lk-title-kicker { font: 18px var(--pixel); letter-spacing: .3em; color: var(--mint); text-shadow: 0 3px #0c0818; animation: lk-title-up .5s .1s both; }
+.lk-title h1 { margin: 12px 0 14px; font: 400 clamp(92px, 15vw, 200px)/.74 var(--pixel); }
+.lk-title h1 span, .lk-title h1 em { display: block; font-style: normal; }
+.lk-title h1 em { color: var(--gold); }
+.lk-title h1 i { display: inline-block; font-style: normal; text-shadow: 0 .05em #2a1638, 0 .09em #170c26, 0 0 30px #000a; animation: lk-letter .65s cubic-bezier(.25, 1.6, .45, 1) calc(var(--i) * 70ms + .2s) both; }
+.lk-title p { margin: 0; font: 12px var(--mono); letter-spacing: .42em; color: #e9dcff; text-shadow: 0 2px #0c0818; animation: lk-title-up .5s .85s both; }
+.lk-menu { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 28px; animation: lk-title-up .5s 1s both; }
+.lk-menu button { position: relative; min-width: 260px; padding: 3px 30px; border: 1px solid transparent; border-radius: 7px; font: 25px var(--pixel); letter-spacing: .08em; color: #d9c8f5; text-shadow: 0 2px #0c0818; }
+.lk-menu button:first-child { color: var(--gold); font-size: 30px; }
+.lk-menu button:hover, .lk-menu button:focus-visible { border-color: #83f4ce66; background: #83f4ce17; color: #fff; outline: none; }
+.lk-menu button::before { content: '▶'; position: absolute; left: 12px; top: 50%; translate: 0 -50%; font-size: 12px; color: var(--mint); opacity: 0; }
+.lk-menu button:hover::before, .lk-menu button:focus-visible::before { opacity: 1; animation: lk-blink .8s steps(2, jump-none) infinite; }
+.lk-save { margin-top: 16px; font: 10px var(--mono); letter-spacing: .1em; color: var(--muted); animation: lk-title-up .5s 1.15s both; }
+.lk-title-hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font: 10px var(--mono); letter-spacing: .1em; color: #bfb0dd8c; }
+
+.lk-wipe { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(8, 1fr); pointer-events: none; }
+.lk-wipe i { background: #0e0a1c; scale: 0; animation: lk-wipe-in .22s ease-in var(--d) forwards; }
+.lk-intro-reveal .lk-wipe i { scale: 1.04; animation: lk-wipe-out .22s ease-out var(--d) forwards; }
+
+@keyframes lk-boot-line { from { opacity: 0; } }
+@keyframes lk-blink { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lk-title-fade { from { opacity: 0; } }
+@keyframes lk-title-up { from { opacity: 0; translate: 0 14px; } }
+@keyframes lk-kenburns { from { scale: 1.18; translate: -1.5% 1.5%; } to { scale: 1.02; } }
+@keyframes lk-title-twinkle { 0%, 100% { opacity: .1; scale: .6; } 50% { opacity: 1; scale: 1.2; } }
+@keyframes lk-title-shoot { 0% { opacity: 0; translate: 0 0; } 6% { opacity: 1; } 18% { opacity: 0; translate: -260px 105px; } 100% { opacity: 0; translate: -260px 105px; } }
+@keyframes lk-letter { from { opacity: 0; translate: 0 -.45em; scale: 1.5; rotate: -12deg; } }
+@keyframes lk-wipe-in { to { scale: 1.04; } }
+@keyframes lk-wipe-out { to { scale: 0; rotate: 90deg; } }
+
+@media (max-width: 700px) {
+  .lk-title h1 { font-size: 30vw; }
+  .lk-title-art img { object-position: 72% 50%; }
+  .lk-title p { font-size: 10px; letter-spacing: .3em; }
+  .lk-menu button { min-width: 230px; padding-block: 6px; }
+}
+@media (max-height: 600px) {
+  .lk-title h1 { font-size: clamp(60px, 18vh, 110px); margin: 8px 0; }
+  .lk-menu { margin-top: 12px; }
+  .lk-title-hint { display: none; }
+}
+@media (hover: none) {
+  .lk-title-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lk-intro *, .lk-intro *::before { animation: none !important; transition: none !important; }
+}

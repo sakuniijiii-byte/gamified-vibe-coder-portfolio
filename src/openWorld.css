@@ -22,3 +22,20 @@
 .pine-voice-player{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0;padding:13px;border:1px solid #9db59055;background:#172923;border-radius:9px;color:#e0e9d6}.pine-voice-wave{display:flex;align-items:center;gap:3px;height:28px}.pine-voice-wave i{display:block;width:3px;height:22px;border-radius:4px;background:#e8be7c;transform:scaleY(.24)}.pine-voice-wave[data-playing=true] i{animation:pine-voice-beat .58s ease-in-out infinite alternate}.pine-voice-player button{margin:0}.world3d-dialog details{margin:10px 0;color:#dce7d5}.world3d-dialog summary{cursor:pointer}@keyframes pine-voice-beat{to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.pine-voice-wave[data-playing=true] i{animation:none;transform:scaleY(.62)}}
 .world3d-overlay.pine-conversation{place-items:end;background:linear-gradient(0deg,#10201890,transparent 56%);backdrop-filter:none}.pine-conversation .world3d-paper{width:min(100%,355px);max-height:65%;padding:13px}.pine-conversation .world3d-paper h2{font-size:26px}.pine-conversation .world3d-paper details{color:#dce7d5;margin:8px 0}.pine-conversation .world3d-paper summary{cursor:pointer}
 .pine-storm-steps{display:flex;flex-wrap:wrap;gap:4px 9px;margin:5px 0;color:#f4dcb3;font:10px var(--mono)}
+/* Dialogue portraits and the Dispatch field radio */
+.pine-portrait{width:64px;height:64px;flex:none;border-radius:9px;border:1px solid #9db59088;background:#172923;object-fit:cover}
+.pine-portrait[data-speaking=true]{border-color:#e8be7c;box-shadow:0 0 0 2px #e8be7c55}
+.pine-conversation header>div{flex:1;min-width:0}
+.pine-radio{position:absolute;z-index:2;left:50%;bottom:122px;transform:translateX(-50%);display:flex;align-items:flex-start;gap:11px;width:min(440px,calc(100% - 24px));padding:10px;border:1px solid #9ab3a57a;border-radius:10px;background:#15241cf2;box-shadow:0 10px 30px #0007;color:#eef6e8;text-align:left}
+.pine-radio img{width:52px;height:52px;flex:none;border-radius:8px;border:1px solid #9db59066;object-fit:cover}
+.pine-radio[data-playing=true] img{border-color:#e8be7c;box-shadow:0 0 0 2px #e8be7c55}
+.pine-radio>div{flex:1;min-width:0}
+.pine-radio b{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#f0c788}
+.pine-radio p{font:12px/1.5 Inter,system-ui,sans-serif;margin:3px 0 0}
+.pine-radio-actions{display:flex;flex-direction:column;gap:5px}
+.pine-radio button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #789482;background:#192d24;border-radius:5px}
+/* Phones: below the toast and quest card, above the player. Sideways: the free strip between the thumbs. */
+@media (pointer:coarse),(max-width:760px){.pine-radio{bottom:auto;top:clamp(170px,27vh,240px)}}
+@media (max-height:480px) and (orientation:landscape){.pine-radio{top:auto;bottom:8px;width:min(330px,42%);gap:8px;padding:7px}.pine-radio img{width:36px;height:36px}.pine-radio p{font-size:10px;line-height:1.4}.pine-radio-actions{flex-direction:row}.pine-radio button{width:26px;height:26px}}
+@media(prefers-reduced-motion:no-preference){.pine-radio{animation:pine-radio-in .22s ease-out}}
+@keyframes pine-radio-in{from{opacity:0;translate:0 8px}}
