@@ -6,9 +6,9 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 export function pineMaterials(renderer:T.WebGLRenderer){
  const loader=new T.TextureLoader(); const assets:T.Texture[]=[];
  function load(name:string,repeat=1,linear=false){const t=loader.load(`/world/${name}.webp`);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=linear?T.NoColorSpace:T.SRGBColorSpace;t.repeat.setScalar(repeat);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());assets.push(t);return t}
- const grass=load('ground-meadow'),dirt=load('ground-trail'),wood=load('wall-timber',2.6),slate=load('wall-stone',2.2);
+ const grass=load('ground-meadow'),dirt=load('ground-trail'),wood=load('wall-timber',2.6),woodNormal=load('wall-timber-normal',2.6,true),slate=load('wall-stone',2.2);
  const asphalt=load('city-asphalt');
- const frontier={mud:load('frontier-mud'),bark:load('frontier-bark'),barkRelief:load('frontier-bark-relief',1,true),granite:load('frontier-granite'),rockRelief:load('frontier-granite-relief',1,true)};
+ const frontier={mud:load('frontier-mud'),bark:load('frontier-bark'),barkRelief:load('frontier-bark-relief',1,true),granite:load('frontier-granite'),rockRelief:load('frontier-granite-relief',1,true),graniteNormal:load('frontier-granite-normal',1,true)};
  const city={brick:load('city-brick'),brickRelief:load('city-brick-relief',1,true),brickNormal:load('city-brick-normal',1,true),brickRough:load('city-brick-rough',1,true),concrete:load('city-concrete'),concreteRelief:load('city-concrete-relief',1,true),concreteNormal:load('city-concrete-normal',1,true),concreteRough:load('city-concrete-rough',1,true),roof:load('city-roof'),roofRelief:load('city-roof-relief',1,true)};
  const terrain=new T.MeshStandardMaterial({vertexColors:true,roughness:.93,metalness:0});
  terrain.onBeforeCompile=shader=>{shader.uniforms.pineMeadow={value:grass};shader.uniforms.pineDirt={value:dirt};shader.uniforms.cityAsphalt={value:asphalt};shader.uniforms.frontierMud={value:frontier.mud};shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float roadMix; attribute float urbanMix; varying float urbanV; varying vec2 groundUV; varying float roadV;').replace('#include <begin_vertex>','#include <begin_vertex>\ngroundUV=position.xz*.24; roadV=roadMix; urbanV=urbanMix;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D pineMeadow; uniform sampler2D pineDirt; uniform sampler2D cityAsphalt; uniform sampler2D frontierMud; varying float urbanV; varying vec2 groundUV; varying float roadV;').replace('#include <color_fragment>',`#include <color_fragment>
@@ -34,7 +34,7 @@ export function pineMaterials(renderer:T.WebGLRenderer){
  normal=normalize(max(abs(det),1e-8)*normal+grad*.14);
  `)};
  terrain.customProgramCacheKey=()=> 'pine-estate-terrain-v6';
- return {terrain,wood,slate,city,frontier,dispose(){assets.forEach(t=>t.dispose())}};
+ return {terrain,wood,woodNormal,slate,city,frontier,dispose(){assets.forEach(t=>t.dispose())}};
 }
 export function postFX(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera){
  const compose=new EffectComposer(renderer),rp=new RenderPass(scene,camera),output=new OutputPass();

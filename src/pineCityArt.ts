@@ -23,15 +23,15 @@ export function storefrontSign(title:string,subtitle:string,base:string){
  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;return tex;
 }
 export function buildingGlass(){
- const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:.31,metalness:.15});
- // A stylized sky sheen, independent of a large environment map.
+ const m=new T.MeshStandardMaterial({color:'#dce9ec',roughness:.08,metalness:.68,envMapIntensity:1.8});
+ // Sky sheen + Fresnel reflection combined with the scene PMREM environment map.
  m.onBeforeCompile=s=>{
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 paneUV;').replace('#include <begin_vertex>','#include <begin_vertex>\npaneUV=uv;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 paneUV;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-   float fres=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.0);
-   float sheen=smoothstep(.17,.94,paneUV.y)*.50+fres*.30;
-   float blind=step(.13,fract(paneUV.y*13.))*.024;
-   totalEmissiveRadiance+=diffuseColor.rgb*(.12+sheen+blind);
+   float fres=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.4);
+   float sheen=smoothstep(.15,.95,paneUV.y)*.38+fres*.42;
+   float blind=step(.13,fract(paneUV.y*13.))*.018;
+   totalEmissiveRadiance+=diffuseColor.rgb*(.08+sheen+blind);
   `);
  };
  return m;
