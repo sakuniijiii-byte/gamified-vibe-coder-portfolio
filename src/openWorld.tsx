@@ -130,8 +130,8 @@ export default function OpenWorld(){
   for(const [i,[x,z,w,d]] of [[-176,118,8,7],[-173,145,8,8],[-155,114,9,8],[-142,133,7,7],[-182,129,9,8],[-278,-218,11,8],[-291,-212,9,9],[-302,-233,12,9],[-267,-229,8,8],[224,214,9,8],[250,210,9,8],[248,232,8,8],[224,235,8,7],[-186,-282,8,7]].entries())lodge(x,z,w,d,i%3);
   const market=mat('#9b5a4f'),canvasRoof=mat('#d3a45e'),brick=mat('#9d827b'),metal=mat('#53616f');
   for(const m of [{x:-158,z:136},{x:181,z:-119},{x:161,z:-133.6}]){const y=height(m.x,m.z);box(m.x,y+.61,m.z,2.8,1.2,1.08,wallMat);for(const dx of [-1.25,1.25])for(const dz of [-.4,.4])box(m.x+dx,y+1.18,m.z+dz,.10,2.36,.1,wallMat);for(let i=0;i<7;i++)box(m.x-1.23+i*.41,y+2.35,m.z,.41,.11,1.48,i%2?canvasRoof:market)}
-  const masonry=new T.MeshStandardMaterial({map:surface.city.brick,bumpMap:surface.city.brickRelief,bumpScale:.07,color:'#c4b1a1',roughness:.91});
-  const concrete=new T.MeshStandardMaterial({map:surface.city.concrete,bumpMap:surface.city.concreteRelief,bumpScale:.095,color:'#a8aeaa',roughness:.85});
+  const masonry=new T.MeshStandardMaterial({map:surface.city.brick,normalMap:surface.city.brickNormal,normalScale:new T.Vector2(1.15,1.15),roughnessMap:surface.city.brickRough,color:'#c4b1a1',roughness:1});
+  const concrete=new T.MeshStandardMaterial({map:surface.city.concrete,normalMap:surface.city.concreteNormal,normalScale:new T.Vector2(.95,.95),roughnessMap:surface.city.concreteRough,color:'#b4bab6',roughness:1});
   const lightConcrete=concrete.clone();lightConcrete.color.set('#c5c0b2');
   const cityMetal=new T.MeshStandardMaterial({color:'#44535a',roughness:.52,metalness:.27});
   type Block={x:number;y:number;z:number;w:number;h:number;d:number;angle:number;color?:string};
