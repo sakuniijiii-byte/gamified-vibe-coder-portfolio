@@ -43,14 +43,14 @@ export function postFX(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera){
  void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec3 b=vec3(0.);
  b+=bloom(u+inv*vec2(5.,2.));b+=bloom(u-inv*vec2(5.,2.));b+=bloom(u+inv*vec2(-2.,5.));b+=bloom(u-inv*vec2(-2.,5.));b+=bloom(u+inv*vec2(11.,-5.))*.65;b+=bloom(u-inv*vec2(11.,-5.))*.65;
  c+=min(b*.17,vec3(1.0))*strength;
- // Subtle filmic contrast + warm sunlit highlights / cool shadow fill.
+ // Subtle filmic contrast + warm golden-peach highlights / cool twilight-violet shadows.
  float l=dot(c,vec3(.2126,.7152,.0722));
- c=mix(vec3(l),c,1.10);
- vec3 shadowTint=vec3(.96,.985,1.03);
- vec3 highTint=vec3(1.035,1.01,.965);
- c*=mix(shadowTint,highTint,smoothstep(.15,.85,l));
- c=max((c-.012)*1.045,vec3(0.));
- c*=1.-smoothstep(.26,.82,length((u-.5)*vec2(.92,1.)))*.16;
+ c=mix(vec3(l),c,1.15);
+ vec3 shadowTint=vec3(.93,.935,1.06);
+ vec3 highTint=vec3(1.07,1.00,.91);
+ c*=mix(shadowTint,highTint,smoothstep(.12,.82,l));
+ c=max((c-.018)*1.08,vec3(0.));
+ c*=1.-smoothstep(.24,.80,length((u-.5)*vec2(.92,1.)))*.20;
  gl_FragColor=vec4(max(c,vec3(0.)),1.);}`});
  compose.addPass(rp);compose.addPass(filter);compose.addPass(output);
  return {resize(w:number,h:number,ratio:number){compose.setPixelRatio(ratio);compose.setSize(w,h);filter.uniforms.inv.value.set(1/(w*ratio),1/(h*ratio))},render(){compose.render()},dispose(){filter.dispose();output.dispose();compose.dispose()}};
