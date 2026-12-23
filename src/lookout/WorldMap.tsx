@@ -1,5 +1,5 @@
 import {useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type Ref} from 'react';
-import {Cat, Check, ChevronLeft, ChevronRight, Gamepad2, Hammer, Keyboard, Mail, User, Wrench} from 'lucide-react';
+import {Cat, Check, ChevronLeft, ChevronRight, Gamepad2, Hammer, Keyboard, Laptop, Mail, User, Wrench} from 'lucide-react';
 import {Q, type StationId} from '../quests';
 import {isTouch, scatter, useReducedMotion} from './hooks';
 import {Sprite} from './sprites';
@@ -33,6 +33,7 @@ const stations: Station[] = [
   {id: 'arcade', name: 'Arcade', verb: 'Enter', quest: Q.arcade, icon: Gamepad2, x: 500, y: 505, sx: 500, sy: 572},
   {id: 'mailbox', name: 'Mailbox', verb: 'Open', quest: Q.mailbox, icon: Mail, x: 258, y: 590, sx: 270, sy: 655},
   {id: 'workshop', name: 'Workshop', verb: 'Enter', quest: Q.useful, icon: Hammer, x: 938, y: 615, sx: 930, sy: 672},
+  {id: 'computer', name: 'Laptop', verb: 'Open', quest: Q.toolkit, icon: Laptop, x: 785, y: 492, sx: 785, sy: 550},
 ];
 
 const SHARDS: [number, number][] = [[150, 522], [505, 350], [570, 668], [1214, 660], [1194, 418]];

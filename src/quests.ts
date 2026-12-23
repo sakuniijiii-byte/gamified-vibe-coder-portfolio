@@ -1,4 +1,4 @@
-export type StationId = 'ash' | 'arcade' | 'toolkit' | 'mailbox' | 'cat' | 'workshop';
+export type StationId = 'ash' | 'arcade' | 'toolkit' | 'mailbox' | 'cat' | 'workshop' | 'computer';
 export type Filter = 'All projects' | 'New' | 'Games' | 'Workshop' | 'Interactive demos';
 
 /** Where the quest log sends the player when a quest is picked. */
