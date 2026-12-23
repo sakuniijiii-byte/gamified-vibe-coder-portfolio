@@ -89,6 +89,7 @@ export function Lookout({won, mastered, finish, notify, navigate, openProject, s
   function onStation(id: StationId) {
     if (id === 'arcade') return goDirectory('All projects');
     if (id === 'workshop') return goDirectory('Workshop');
+    if (id === 'computer') { sfx('select'); setModal('computer'); return; }
     if (id === 'cat') {
       const pets = petsRef.current + 1;
       setPets(pets);
