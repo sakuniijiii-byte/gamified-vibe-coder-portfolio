@@ -1,10 +1,11 @@
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
-import {ArrowDown, ArrowUpRight, BookOpen, Bot, Check, ChevronRight, Code2, Compass, Copy, Dices, Gamepad2, Mail, Map as MapIcon, Palette, Play, RotateCcw, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
+import {ArrowDown, ArrowUpRight, BookOpen, Bot, Check, ChevronRight, Code2, Compass, Copy, Dices, Gamepad2, Mail, Map as MapIcon, Monitor, Palette, Play, RotateCcw, Sparkles, Volume2, VolumeX, X} from 'lucide-react';
 import Pixel from '../Pixel';
 import {cards, descriptions, kindLabel, looks, projectKind} from '../catalog';
 import {projectArt} from '../projectArt';
 import {levelInfo, Q, quests, type Filter, type StationId} from '../quests';
 import {sfx} from './audio';
+import {ComputerModal} from './ComputerModal';
 import {Directory} from './Directory';
 import {loadIds, plainClick, storage, usePersisted, useReducedMotion, useReveal} from './hooks';
 import {LevelCard, QuestList, QuestLog} from './QuestLog';
@@ -12,10 +13,10 @@ import {StampBook} from './StampBook';
 import {SHARD_COUNT, WorldMap, type WorldHandle} from './WorldMap';
 import './lookout.css';
 
-type Modal = 'ash' | 'toolkit' | 'mailbox' | 'quests' | 'controls' | 'roulette' | null;
+type Modal = 'ash' | 'toolkit' | 'mailbox' | 'quests' | 'controls' | 'roulette' | 'computer' | null;
 
 const titles: Record<Exclude<Modal, null>, string> = {
-  ash: 'Meet Ash', toolkit: 'The Toolkit', mailbox: 'Mailbox', quests: 'Quest Log', controls: 'Controls', roulette: 'Surprise cartridge',
+  ash: 'Meet Ash', toolkit: 'The Toolkit', mailbox: 'Mailbox', quests: 'Quest Log', controls: 'Controls', roulette: 'Surprise cartridge', computer: 'Computer',
 };
 
 const konami = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
@@ -225,6 +226,7 @@ export function Lookout({won, mastered, finish, notify, navigate, openProject, s
           <nav className="lk-nav" aria-label="Main">
             <button type="button" aria-current={section === 'world' && modal !== 'quests'} onClick={showMap}><MapIcon size={16}/>World</button>
             <button type="button" aria-current={section === 'arcade' && modal !== 'quests'} onClick={() => goDirectory('All projects')}><Gamepad2 size={16}/>Arcade</button>
+            <button type="button" aria-current={modal === 'computer'} onClick={() => setModal('computer')}><Monitor size={16}/>Computer</button>
             <button type="button" aria-current={modal === 'quests'} onClick={() => setModal('quests')}><BookOpen size={16}/>Quest log</button>
           </nav>
           <div className="lk-topright">
@@ -295,8 +297,21 @@ export function Lookout({won, mastered, finish, notify, navigate, openProject, s
         <button type="button" aria-pressed={sound} onClick={toggleSound}>{soundIcon}Sound</button>
       </nav>
 
+      {modal === 'computer' && (
+        <ComputerModal
+          won={won}
+          shards={shards}
+          level={level}
+          xp={xp}
+          onClose={closeModal}
+          onOpenProject={openProject}
+          onEnterPinefall={enterPinefall}
+          onOpenStation={id => setModal(id)}
+          onGoDirectory={goDirectory}
+        />
+      )}
       <dialog ref={dialog} className={`lk-dialog${modal ? ` lk-dialog-${modal}` : ''}`} aria-labelledby="lk-dialog-title" onCancel={e => { e.preventDefault(); closeModal(); }} onClick={e => { if (e.target === e.currentTarget) closeModal(); }}>
-        {modal && (
+        {modal && modal !== 'computer' && (
           <>
             <div className="lk-dialog-head">
               <h2 id="lk-dialog-title">{titles[modal]}</h2>
