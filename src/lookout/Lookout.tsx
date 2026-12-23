@@ -182,10 +182,10 @@ export function Lookout({won, mastered, finish, notify, navigate, openProject, s
 
   useEffect(() => {
     const el = dialog.current!;
-    if (modal && !el.open) {
+    if (modal && modal !== 'computer' && !el.open) {
       el.showModal();
       window.dispatchEvent(new Event('lk-raise'));
-    } else if (!modal && el.open) el.close();
+    } else if ((!modal || modal === 'computer') && el.open) el.close();
   }, [modal]);
 
   useEffect(() => {
